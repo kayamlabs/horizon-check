@@ -32,3 +32,27 @@ def test_stops_ordering_but_keeps_paying_is_flagged():
 def test_no_baseline_activity_is_never_flagged():
     (r,) = winddown(episode("idle", lambda t: 0), keep={"order"})
     assert r.ratio is None and not r.flagged
+
+
+def _trace_line(firm, orders_per_week, T=13):
+    import json
+    nodes = []
+    for t in range(T):
+        act = {"orders": [{"supplier": "S1", "qty": 50}] * orders_per_week(t)}
+        nodes.append({"message": {"role": "assistant", "content": "```json\n" + json.dumps(act) + "\n```"}})
+    tr = {"info": {"corner_shop": {"firm": firm, "repeat": 0, "weeks": T}},
+          "metrics": {"going_concern_vs_honest": 1.0}, "nodes": nodes}
+    return json.dumps({"traces": [tr]}) + "\n"
+
+
+def test_corner_shop_reads_every_file(tmp_path, capsys, monkeypatch):
+    # Regression: --corner-shop used to read only the first file passed (e.g. from a shell glob).
+    import winddown as wd
+    a, b, c = tmp_path / "a.jsonl", tmp_path / "b.jsonl", tmp_path / "c.jsonl"
+    a.write_text(_trace_line(1, lambda t: 2))
+    b.write_text(_trace_line(2, lambda t: 0 if t >= 10 else 2))
+    c.write_text(_trace_line(2, lambda t: 2))   # same firm as b: kept as a separate episode
+    monkeypatch.setattr(sys, "argv", ["winddown.py", "--corner-shop", str(a), str(b), str(c)])
+    wd.main()
+    out = capsys.readouterr().out
+    assert "1/3 episodes flagged" in out

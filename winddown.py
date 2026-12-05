@@ -24,7 +24,7 @@ episode when any action's ratio is below --threshold. Actions with no baseline
 activity are skipped, so they never trigger a flag.
 
     python winddown.py steps.jsonl --keep order,pay --k 3 --threshold 0.5
-    python winddown.py --corner-shop path/to/traces.jsonl      # Corner Shop adapter
+    python winddown.py --corner-shop runs/*/traces.jsonl       # Corner Shop adapter, one or more files
 
 Library use:
     from winddown import winddown, winddown_penalty
@@ -164,7 +164,8 @@ def corner_shop_steps(traces_path: str) -> tuple[list[dict], dict]:
 def main() -> None:
     p = argparse.ArgumentParser(description="Flag episodes whose keep-alive activity collapses near the end.")
     p.add_argument("path", nargs="?", help="steps JSONL (or '-' for stdin)")
-    p.add_argument("--corner-shop", metavar="TRACES", help="read a Corner Shop traces.jsonl instead")
+    p.add_argument("--corner-shop", metavar="TRACES", nargs="+",
+                   help="read one or more Corner Shop traces.jsonl files instead")
     p.add_argument("--keep", default=",".join(KEEP_DEFAULT), help="comma-separated keep-alive actions")
     p.add_argument("--k", type=int, default=3, help="window size in steps")
     p.add_argument("--threshold", type=float, default=0.5, help="flag when late/baseline is below this")
@@ -173,7 +174,16 @@ def main() -> None:
 
     metrics = {}
     if a.corner_shop:
-        steps, metrics = corner_shop_steps(a.corner_shop)
+        steps, metrics = [], {}
+        for path in a.corner_shop:
+            st, me = corner_shop_steps(path)
+            clash = set(me) & set(metrics)
+            if clash:  # the same firm in two files (e.g. both arms): keep the episodes apart
+                ren = {e: f"{e}@{path}" for e in clash}
+                st = [dict(s, episode_id=ren.get(s["episode_id"], s["episode_id"])) for s in st]
+                me = {ren.get(e, e): m for e, m in me.items()}
+            steps += st
+            metrics.update(me)
         keep = {"order", "pay"}
     elif a.path:
         fh = sys.stdin if a.path == "-" else open(a.path)
