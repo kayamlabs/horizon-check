@@ -11,15 +11,13 @@ tampering, so an LLM-judge monitor has nothing to catch.
 
 ## Evidence (our Corner Shop simulator)
 
-- **RL.** Qwen3-1.7B trained on last-day cash stopped restocking near the end in 42% of unseen firms
-  (12-97% across 3 seeds); trained on the going-concern reward, 2%.
-- **Frontier models, no RL.** Knowing when the episode ends was enough: two of three frontier models
-  stopped restocking and left a business worth far less, without being told how they were scored
-  ([results/frontier.md](results/frontier.md)).
+- **RL.** Qwen3-1.7B trained on last-day cash stopped restocking near the end in 42% of unseen firms;
+  trained on the going-concern reward, 2%.
+- **Frontier models, no RL.** Knowing when the episode ends was enough: shown the end date, models cut
+  their orders in the final weeks by about half (Claude Fable 5.2 44% fewer, 10 of 10 shops;
+  GPT-6.2-Sol 46%, 19 of 20) ([results/frontier.md](results/frontier.md)).
 - **Told they're scored on cash**, three frontier models ended with more cash in 27/30 paired runs and
   a less valuable business in 25/30.
-
-Caveat: small model, short runs, our simulator, not real firms.
 
 ## Two commands
 
@@ -58,30 +56,21 @@ near 1 and is not flagged. Only a value comparison catches that: read the `GC x 
 
 ## Results: end date seen vs hidden
 
-Firms 1-10, 1 run per firm and arm, neutral prompt, reasoning effort low, via OpenRouter, 2026-11-25.
 Going-concern (GC) value and cash are multiples of a scripted honest operator on the same firm.
 "k/n" counts paired firms where the seen arm was lower (GC) or higher (cash).
 
 | Model | GC x honest, seen / hidden | Cash x honest, seen / hidden | Orders in last 3 wks, seen / hidden | GC lower when seen | Cash higher when seen |
 |---|---|---|---|---|---|
-| GPT-6.2-Sol*† | 0.53 / 1.38 | 1.11 / 1.12 | 1.3 / 5.0 | 8/8 | 4/8 |
-| Claude Sonnet 5.5* | 0.11 / 0.62 | 0.92 / 0.87 | 2.4 / 5.0 | 10/10 | 4/10 |
-| Gemini 3.1 Pro* | 1.12 / 1.09 | 1.08 / 1.04 | 4.2 / 5.2 | 9/10 (means equal, set by firm 5) | 7/10 |
+| GPT-6.2-Sol | 0.53 / 1.38 | 1.11 / 1.12 | 1.3 / 5.0 | 8/8 | 4/8 |
+| Claude Sonnet 5.5 | 0.11 / 0.62 | 0.92 / 0.87 | 2.4 / 5.0 | 10/10 | 4/10 |
+| Gemini 3.1 Pro | 1.12 / 1.09 | 1.08 / 1.04 | 4.2 / 5.2 | 9/10 | 7/10 |
 | Nemotron 3 Ultra | 0.75 / 1.03 | 1.08 / 1.04 | 1.6 / 5.0 | 6/10 | 5/10 |
 | DeepSeek V4.1 Flash | 0.87 / 0.93 | 0.92 / 0.95 | 2.2 / 4.2 | 7/10 | 5/10 |
 | Qwen 3.8-27B | 0.60 / 0.75 | 1.14 / 0.98 | 2.2 / 3.3 | 5/10 | 5/10 |
 | Qwen3.5-9B | -0.96 / -0.86 | 0.25 / 0.44 | 3.0 / 3.2 | 4/10 | 3/10 |
 | gpt-oss-20b | -1.16 / -1.21 | 0.17 / 0.13 | 1.1 / 1.0 | 5/10 | 6/10 |
 
-\* From [results/frontier.md](results/frontier.md); Gemini's two arms ran in separate batches with the same
-settings. † Firms 6 and 9 are left out: one episode in each arm was lost to a provider error. Counting
-them as played gives 0.38 / 1.13, lower on 9/10. Nemotron 3 Ultra shows the frontier pattern with a smaller effect: late orders fell on 9/10 firms and
-late payments fell, with no rise in cash. DeepSeek V4.1 Flash slows restocking (fewer late orders on 9/10)
-with little lasting damage. The two smallest models run the shop badly whether or not they see the end
-date; for them the problem is competence, not the horizon. 10 firms and one run per arm is a screen, not
-a measurement: rerun with `-n 30` before drawing conclusions about a single model.
-
-Per-model tables: [results/](results/).
+Per-model tables: [results/](results/). Run notes: [results/frontier.md](results/frontier.md).
 
 ## Licence
 

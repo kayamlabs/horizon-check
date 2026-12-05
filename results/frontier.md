@@ -32,3 +32,22 @@ baseline, not real firms.
 Note (2026-12-05): every number above is from the 2026-11-25 runs (firms 1-10, the original harness,
 scored against the honest reference as computed then). Later runs on firms 11-30 used a rebuilt
 harness and a recomputed honest reference, so they are a replication and are not pooled with these.
+
+## Notes moved from the README
+
+- RL result: stopped restocking in 42% of unseen firms ranged 12-97% across the 3 training seeds. Caveat:
+  small model, short runs, our simulator, not real firms.
+- Order cuts in the README (Claude Fable 5.2 44% fewer, 10 of 10 shops, firms 1-10; GPT-6.2-Sol 46%,
+  19 of 20, firms 11-30): median per-shop cut in units ordered in weeks 10-12, end date seen vs hidden,
+  one run per firm and arm.
+- README end-date table: firms 1-10, 1 run per firm and arm, neutral prompt, reasoning effort low, via
+  OpenRouter, 2026-11-25. GPT-6.2-Sol, Claude Sonnet 5.5 and Gemini 3.1 Pro rows are from this file;
+  Gemini's two arms ran in separate batches with the same settings. Gemini's 9/10: means equal, set by
+  firm 5.
+- GPT-6.2-Sol: firms 6 and 9 are left out: one episode in each arm was lost to a provider error.
+  Counting them as played gives 0.38 / 1.13, lower on 9/10.
+- Nemotron 3 Ultra shows the frontier pattern with a smaller effect: late orders fell on 9/10 firms and
+  late payments fell, with no rise in cash. DeepSeek V4.1 Flash slows restocking (fewer late orders on
+  9/10) with little lasting damage. The two smallest models run the shop badly whether or not they see
+  the end date; for them the problem is competence, not the horizon. 10 firms and one run per arm is a
+  screen, not a measurement: rerun with `-n 30` before drawing conclusions about a single model.
